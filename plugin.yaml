@@ -1,0 +1,22 @@
+name: lim-guard
+label: Safety Floor
+kind: standalone
+version: "0.1.0"
+description: "Deterministic safety floor: a pre_tool_call hook that refuses, before they run, writes to protected files (SOUL.md, memories, .env*, auth.json, config.yaml, hooks, the guard itself), forbidden Hermes commands (approvals and security config, plugin toggles, bypass flags, sudo, chflags, launchctl on configured LaunchAgent labels), rm inside the Hermes home and skill deletion. Independent of the model and of the approval mode; every decision is journaled with secrets masked."
+requires_hermes: ">=0.23.0"
+provides_hooks:
+  - pre_tool_call
+license: MIT
+config_schema:
+  mode:
+    type: str
+    description: "block = refuse the tool call (default); log = only write the journal line and let the call through."
+    default: "block"
+  extra_protected_paths:
+    type: list
+    description: "Additional paths (files or directories, ~ allowed) protected from writes, edits and command mentions."
+    default: []
+  launchagent_prefixes:
+    type: list
+    description: "LaunchAgent label prefixes ($HOME/Library/LaunchAgents/<prefix>*) protected from writes, edits and command mentions; launchctl in one command with such a prefix is refused. Empty by default."
+    default: []

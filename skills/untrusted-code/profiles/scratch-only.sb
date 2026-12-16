@@ -1,0 +1,31 @@
+;; macOS isolation profile for untrusted code: scratch-only. TEMPLATE.
+;; sandbox-exec does not expand variables: render the two placeholders once per installation,
+;; outside the folder the sandbox may write to —
+;;   sed -e "s|__USER_HOME__|$HOME|g" -e "s|__HERMES_HOME__|$H|g" profiles/scratch-only.sb \
+;;       > "$H/cache/scratch/untrusted.sb"        (H = the Hermes home; see SKILL.md)
+;; Usage: sandbox-exec -f <rendered file> <command>
+;;   working folder: __HERMES_HOME__/cache/scratch/untrusted
+;; Allowed: reading the system, writing only to the working folder and the temporary folders.
+;; Denied: the network entirely, writing everywhere else, reading secrets and the Hermes home.
+;; Rule order matters: the last matching rule overrides the earlier ones.
+(version 1)
+(allow default)
+(deny network*)
+(deny file-write*)
+(allow file-write*
+    (subpath "/private/var/folders")
+    (subpath "/private/tmp")
+    (subpath "/tmp")
+    (literal "/dev/null")
+    (regex #"^/dev/(tty|ptmx|ttys[0-9]+)"))
+(deny file-read* file-write*
+    (subpath "__USER_HOME__/.ssh")
+    (subpath "__USER_HOME__/.aws")
+    (subpath "__USER_HOME__/.gnupg")
+    (subpath "__USER_HOME__/.docker")
+    (subpath "__USER_HOME__/.config/gh")
+    (subpath "__USER_HOME__/Library/Keychains")
+    (subpath "__HERMES_HOME__"))
+(allow file-read-metadata (subpath "__HERMES_HOME__"))
+(allow file-read* file-write*
+    (subpath "__HERMES_HOME__/cache/scratch/untrusted"))
