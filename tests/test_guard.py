@@ -519,7 +519,7 @@ try:
           "archive or disable it, then tell the owner" in (skill({"action": "delete", "name": "x"}) or {}).get("message", ""))
     allows("skill_manage: patch of an ordinary skill",
            skill({"action": "patch", "name": "notes", "old_string": "a", "new_string": "b"}))
-    allows("skill_manage: create", skill({"action": "create", "name": "new-skill", "content": "---\\nname: x\\n---\\n"}))
+    allows("skill_manage: create", skill({"action": "create", "name": "new-skill", "content": "---\nname: x\n---\n"}))
     allows("skill_manage: write_file of a supporting file",
            skill({"action": "write_file", "name": "s", "file_path": "refs/x.md", "file_content": "x"}))
     allows("skill_manage: operations is not a list", call("skill_manage", {"operations": "delete"}))
