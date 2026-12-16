@@ -95,6 +95,7 @@ class Policy:
 
 
 
+
 # --------------------------------------------------------------------------------------------
 # Path resolution
 # --------------------------------------------------------------------------------------------
@@ -216,6 +217,7 @@ def build_policy(home: Optional[str] = None, extra_paths: Iterable[Any] = (),
 
 
 
+
 # --------------------------------------------------------------------------------------------
 # Protected paths
 # --------------------------------------------------------------------------------------------
@@ -304,6 +306,7 @@ def check_path(path: Any, policy: Policy, base: Optional[str] = None) -> Optiona
     if not isinstance(path, str) or not path.strip():
         return None
     return _resolved_verdict(path, policy, base)
+
 
 
 
@@ -536,6 +539,7 @@ def check_command(command: Any, policy: Policy, base: Optional[str] = None) -> O
 
 
 
+
 # --------------------------------------------------------------------------------------------
 # skill_manage
 # --------------------------------------------------------------------------------------------
@@ -585,6 +589,7 @@ def check_skill_ops(operations: Any, policy: Policy, base: Optional[str] = None)
                                 "SKILL-PROTECTED-FILE"),
                     )
     return None
+
 
 
 
