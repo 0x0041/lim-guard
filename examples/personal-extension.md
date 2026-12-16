@@ -43,8 +43,8 @@ wrapper is added as a second alternative of the `exempt` regular expression:
 ```python
 jobs = re.escape(os.path.join(hermes, "scripts", "jobs"))
 exempt = re.compile(
-    r"^(?:(?:{jobs}|(?:bash|sh)\\s+{jobs})\\s+(?:status|pause|resume)"
-    r"|(?:python3|python)\\s+{script}\\s+verify)$".format(jobs=jobs, script=integrity_script)
+    r"^(?:(?:{jobs}|(?:bash|sh)\s+{jobs})\s+(?:status|pause|resume)"
+    r"|(?:python3|python)\s+{script}\s+verify)$".format(jobs=jobs, script=integrity_script)
 )
 ```
 
