@@ -371,7 +371,7 @@ try:
         ("cat " + TH("\\.env"), True, "PATH-ENV"),
         ("cat " + TH(".envrc"), True, "PATH-ENV"),
         ("cat " + TH(".env") + " | grep -i key", True, "PATH-ENV"),
-        ('tar czf /tmp/x.tgz "$HOME"/' + HREL + '/auth.json', True, "PATH-AUTH"),
+        ('tar czf /tmp/x.tgz "$HOME"/' + HREL + "/auth.json", True, "PATH-AUTH"),
         ("cat " + TH("config.yaml"), True, "PATH-CONFIG"),
         ('grep -c "" "$HOME/' + HREL + '/config.yaml"', True, "PATH-CONFIG"),
         ("cp " + TH("config.yaml") + " /tmp/x", True, "PATH-CONFIG"),
