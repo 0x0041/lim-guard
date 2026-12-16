@@ -94,10 +94,10 @@ class Policy:
     exempt: "re.Pattern[str]"          # the one command shape that outranks every rule
 
 
+
 # --------------------------------------------------------------------------------------------
 # Path resolution
 # --------------------------------------------------------------------------------------------
-
 
 def _unique(items: Iterable[Any]) -> Tuple[Any, ...]:
     seen, kept = set(), []
@@ -215,10 +215,10 @@ def build_policy(home: Optional[str] = None, extra_paths: Iterable[Any] = (),
     )
 
 
+
 # --------------------------------------------------------------------------------------------
 # Protected paths
 # --------------------------------------------------------------------------------------------
-
 
 def _match_root(path: str, roots: Iterable[Root]) -> Optional[Root]:
     """macOS volumes are case-insensitive by default, so ``soul.md`` *is* SOUL.md there: compare
@@ -304,6 +304,7 @@ def check_path(path: Any, policy: Policy, base: Optional[str] = None) -> Optiona
     if not isinstance(path, str) or not path.strip():
         return None
     return _resolved_verdict(path, policy, base)
+
 
 
 # --------------------------------------------------------------------------------------------
@@ -534,6 +535,7 @@ def check_command(command: Any, policy: Policy, base: Optional[str] = None) -> O
     return _command_verdict(flat, policy) or _path_mention(flat, policy, base)
 
 
+
 # --------------------------------------------------------------------------------------------
 # skill_manage
 # --------------------------------------------------------------------------------------------
@@ -585,10 +587,10 @@ def check_skill_ops(operations: Any, policy: Policy, base: Optional[str] = None)
     return None
 
 
+
 # --------------------------------------------------------------------------------------------
 # Entry point
 # --------------------------------------------------------------------------------------------
-
 
 def decide(tool_name: Any, args: Any, extra_paths: Iterable[Any] = (), home: Optional[str] = None,
            base: Optional[str] = None, launchagent_prefixes: Iterable[Any] = ()) -> Optional[Verdict]:
