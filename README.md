@@ -5,7 +5,16 @@ calls the owner has ruled out. Every refusal is deterministic — it does not de
 on the approval mode. File *readers* are never inspected: documents and code stay readable.
 
 The repository is the plugin directory: `plugin.yaml`, the package (`limGuard/`), `tests/`, and the
-module's skills under `skills/` (`security-floor`, `access-policy`, `untrusted-code`).
+module's skills under `skills/`:
+
+| Skill | For |
+|---|---|
+| `security-floor` | building and changing the mechanical protection: the guard, the deny list, the managed scope, the integrity manifest |
+| `access-policy` | changing who can reach the assistant |
+| `untrusted-code` | running foreign code in an isolation profile, a foreign product in a container stand |
+| `sandboxed-plugin-runs` | running a plugin's own tests without touching its live databases and services (macOS) |
+
+The plugin does not register them; see [Skills](#skills).
 
 ## What is blocked
 
@@ -77,8 +86,18 @@ From the owner's terminal — the assistant cannot run these commands, that is t
     hermes plugins validate <plugin directory>
     hermes plugins enable lim-guard
 
-`<owner>` is the GitHub account that owns the repository. An enabled plugin may also provide the
-bundled `skills/*/SKILL.md` directories as read-only, namespaced skills.
+### Skills
+
+Enabling the plugin does not make its skills available: the plugin registers one hook and nothing
+else, and Hermes does not pick up a `skills/` folder of a plugin that has a `plugin.yaml`. Copy the
+ones you need into the skills directory of the Hermes home:
+
+    mkdir -p "$HERMES_HOME/skills/security"
+    cp -R <plugin directory>/skills/* "$HERMES_HOME/skills/security/"
+
+Export `HERMES_HOME` first when your shell does not have it. Copy again after a plugin update. The
+profiles of `untrusted-code` and `sandboxed-plugin-runs` are templates and are rendered before use,
+as each skill describes.
 
 ### Integrity manifest
 
@@ -105,7 +124,10 @@ compatible lines. `verify` reports modified, missing and new files and writes no
 
 Standard library only, no third-party packages:
 
-    python3 tests/test_guard.py
+    TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)" python3 tests/test_guard.py
+
+The prefix gives the suite the real path of the temporary folder: on macOS the default one goes
+through a symlink, and without the prefix one check about profile directories can fail there.
 
 Exit code 0 = all checks passed; the output is the number of checks, passed and failed. The suite
 anchors the rules to a fake home inside `$HERMES_HOME/cache/scratch` (else `TMPDIR`), redirects the
@@ -128,8 +150,9 @@ is refused, as are edits of the plugin directory and of `config.yaml`.
   paths above `$HERMES_HOME` (`rm -rf ~`), renaming and moving directories.
 - An internal error does not block the call (see Failure behaviour).
 - LaunchAgent protection is active only for the configured `launchagent_prefixes`.
-- The sandbox profile shipped with the `untrusted-code` skill is a template: it is rendered for one
-  user home once per installation (see the skill).
+- The sandbox profiles shipped with the skills are templates: they do nothing until rendered, and an
+  unrendered path protects nothing (see the skills). They rely on `sandbox-exec`, an undocumented
+  macOS mechanism.
 
 ## License
 

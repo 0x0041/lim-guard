@@ -136,13 +136,13 @@ def register(ctx) -> None:
                 return None
             return {"action": "block", "message": verdict.message}
         except Exception as exc:  # noqa: BLE001
-            # FAIL-OPEN ON AN INTERNAL ERROR — the owner's deliberate decision.
+            # FAIL-OPEN ON AN INTERNAL ERROR — a deliberate design choice.
             # Hermes fails CLOSED for this hook: a pre_tool_call callback that raises (or times out)
             # is turned into a block directive by the dispatcher (hermes_cli/plugins_dispatch.py,
             # `_run_hook_callbacks`: "a guard that raised made no decision: same veto as a timeout").
             # Letting an exception escape would therefore refuse EVERY guarded tool call from the
-            # moment the guard has a bug, and leave the owner without an assistant. The owner prefers
-            # a transparent, journaled hole to a silently dead assistant: record the error and let
+            # moment the guard has a bug, and leave the owner without an assistant. A journaled
+            # hole is better here than an assistant that is silently dead: record the error and let
             # this one call through. The same reasoning keeps every check here fast and local — a
             # callback that overruns plugins.hook_callback_timeout fails closed as well.
             log.error("lim-guard: internal error, call allowed: %s", exc, exc_info=True)
