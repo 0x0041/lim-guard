@@ -1,0 +1,24 @@
+;; macOS isolation profile for running a plugin's own tests and probes: no-live-stores. TEMPLATE.
+;; sandbox-exec does not expand variables: render the placeholders (see SKILL.md) and pass the
+;; rendered copy with -f. Paths must be real paths: the sandbox compares after symlinks are resolved.
+;;   __LIVE_DIR__     a directory whose contents must not change
+;;   __LIVE_DB__      a database file that must not be opened for writing
+;;   __DENIED_PORT__  the port of a live local service the tests must not reach
+;; More than one directory, database or port: repeat the line, one per store.
+;; Allowed: reading, writing everywhere else, loopback, unix sockets.
+;; Denied: every non-loopback address, the listed port, writes to the listed stores.
+;; Rule order matters: the last matching rule overrides the earlier ones.
+(version 1)
+(allow default)
+(deny network*)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-inbound (local ip "localhost:*"))
+(allow network-bind (local ip "localhost:*"))
+(allow network-outbound (remote unix-socket))
+(allow network-inbound (local unix-socket))
+(deny network-outbound (remote ip "localhost:__DENIED_PORT__"))
+(deny file-write* (subpath "__LIVE_DIR__"))
+(deny file-write* (literal "__LIVE_DB__") (literal "__LIVE_DB__-wal") (literal "__LIVE_DB__-shm") (literal "__LIVE_DB__-journal"))
+;; The no-read variant, for finding tests that still depend on a live store: uncomment.
+;; (deny file-read* (subpath "__LIVE_DIR__"))
+;; (deny file-read* (literal "__LIVE_DB__") (literal "__LIVE_DB__-wal") (literal "__LIVE_DB__-shm"))

@@ -2,6 +2,7 @@
 name: access-policy
 description: "Use when changing who can reach the assistant (pairing, allowlists, chats)."
 version: 0.1.0
+author: lim-guard contributors
 license: MIT
 platforms: [macos, linux]
 metadata:
