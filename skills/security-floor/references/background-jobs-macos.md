@@ -39,8 +39,8 @@ Take the window with a minute of margin around the failure; narrow the filter by
 
 - The backup log (`$HERMES_HOME/logs/backup.log`) — the first unattended run after every new step: a
   step that passed only manually is not proven.
-- Snapshot names of `hermes backup --quick` are UTC time: `20261212-191008` is four in the morning of
-  the next day locally; do not take it for yesterday's snapshot.
+- Snapshot names of `hermes backup --quick` are UTC time: the date in the name may differ from the
+  local one; do not take tonight's snapshot for yesterday's.
 - The jobs wrapper's `status` — the service works at such a failure: "works" does not mean "every
   step passed".
 
@@ -48,8 +48,7 @@ Take the window with a minute of margin around the failure; narrow the filter by
 
 Full disk access is not given to a job (rule 9 of the skill). Rebuild the step so that the protected
 place is read and written by the program that already holds a narrow permission — in a Hermes
-installation that is the Hermes Python under `$HERMES_HOME/tools/` (the system has already shown it
-the request); copying and checking the archive — by its means, not by `rsync` and `unzip`. The missing
+installation that is the Hermes Python under `$HERMES_HOME/tools/`; copying and checking the archive — by its means, not by `rsync` and `unzip`. The missing
 narrow permission is asked for by the system at the first access, when a human is at the console.
 Until the rebuild the failure is visible in the backup log — report to the owner, do not fix blind.
 

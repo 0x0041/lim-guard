@@ -1,4 +1,4 @@
-# Hermes hook contracts (this install)
+# Hermes hook contracts
 
 Verified against the sources of the installed Hermes. After an upgrade re-check
 `agent/turn_finalizer.py`, `hermes_cli/plugins.py` and `hermes_cli/plugins_dispatch.py` —

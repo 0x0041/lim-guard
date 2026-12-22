@@ -5,8 +5,8 @@
 - `approvals.deny` — hard patterns: per the documentation they are bypassed neither by a mode nor by
   an allow list. Easy to add; only the owner can remove one.
 - `approvals.mode: smart` — doubtful commands are shown to the owner for confirmation.
-  `approvals.timeout` — how many seconds the answer is awaited before an auto-refusal: set it by
-  their pace (they are not always at the screen), not a minute.
+  `approvals.timeout` — how many seconds the answer is awaited before an auto-refusal: make it
+  long enough for a person to answer.
 - `unattended_mode`, `cron_mode`, `single_query_mode: deny` — a turn without a human (scheduler,
   a subagent's return, a one-shot query) gets no confirmations: everything that needs a question is
   declined.

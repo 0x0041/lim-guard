@@ -5,8 +5,8 @@
 - The hook is called before the tool with its name and arguments; a `block` verdict beats `approve`
   — if at least one hook blocks, the call is declined.
 - A hook timeout and an exception in it are a block (fail closed). Therefore all internal logic is
-  in `try/except`, and on an error — a journal line and a pass; refusing to block on an error is the
-  owner's decision.
+  in `try/except`, and on an error — a journal line and a pass; not blocking on an error is a
+  design choice.
 - The hook sees the arguments, the settings and the toolset of the session: through it calls can be
   refused and tools removed from the set.
 - A hook must not close the directories of its own data: without access to them it cannot read its
@@ -53,7 +53,7 @@ example `delegate_task`) breaks on the actions themselves:
 - **Check every exception to the rule against the tool's source, not against the action's name.**
   An action with a "controlling" name can be a full launch: in Hermes `continue` gives the child a
   new task with a full budget — so it is checked as a launch, and control is only what spawns nothing
-  (`list`, `steer`, `stop`). A build written by names blocked stopping the child and let its restart
+  (`list`, `steer`, `stop`). Matching by name can block stopping a child and let its restart
   through.
 - **Normalise the action the way the tool does** (`strip().lower()`), otherwise case or a space give
   a false block on a healthy system. Check an unknown value as a launch: the tool's enum declines it
@@ -84,8 +84,8 @@ example `delegate_task`) breaks on the actions themselves:
    not a remark"; plan two or three rounds, the next round to the same reviewer by their id from
    `subagent_ids` of the launch result (save it at once: `delegate_task list` shows only the running
    ones). Ask for mutations — the reviewer breaks one line per rule and runs the test set: a
-   surviving mutation is a missing test; a green hundred and fifty tests do not show that by
-   themselves.
+   surviving mutation is a missing test; a green test run does not show that by
+   itself.
 3. After enabling — a live probe of the rule in a session and a read of its journal: green tests do
    not yet mean the hook is called with those arguments.
 

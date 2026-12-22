@@ -1,14 +1,15 @@
 ---
 name: security-floor
 description: "Use when building or changing the agent's security floor."
-version: 0.5.3
+version: 0.5.4
+author: lim-guard contributors
 license: MIT
 platforms: [macos, linux]
 metadata:
   hermes:
     tags: [security, guard, hooks, deny-list, integrity, approvals]
     category: security
-    related_skills: [access-policy, untrusted-code]
+    related_skills: [access-policy, untrusted-code, sandboxed-plugin-runs]
 ---
 
 # The security floor
@@ -38,17 +39,17 @@ integrity manifest, the approval mode and timer. Not for changing who can reach 
 6. **What is closed to the agent is done by the owner** with one ready command, tried on a template
    first: pinning the managed scope, restarting the gateway with the button, taking the manifest,
    edits in the guard itself, enabling the plugin.
-7. **Rules from the prompt go into code where possible.** The owner's observation: there are many
-   rules, and the model loses them one by one over time. What moves is prohibitions (never allowed),
+7. **Rules from the prompt go into code where possible.** A long list of rules is
+   followed less and less reliably as a session grows. What moves is prohibitions (never allowed),
    checks (broken — visible the same day) and counters (measurable); judgement — when to ask, how
    much work — stays in the rules, and the technique gives it support: measurement and review.
 8. **No code-mode** — a program calling tools from a sandbox instead of separate calls. The floor is
-   built on inspecting every call; the owner's decision is that safety comes first.
+   built on inspecting every call; safety comes first.
 9. **Narrow permissions, not full disk access.** A job that lacks access to protected macOS folders
    does not ask for and is not offered full disk access — neither to the job's interpreter nor to a
    separate program under it: every script would get it. Look for a way where the protected place is
    read and written by the program that already holds a narrow permission ("Files and Folders"), or
-   rebuild the job. The owner's words: "giving full disk access… is simply wrong".
+   rebuild the job.
 
 ## Procedure
 
@@ -95,6 +96,9 @@ table in the README. What already works as is goes in first, then what was ticke
   nitpick. The finished builder's id is not shown by `delegate_task list` — take `subagent_ids` from
   its launch result, or a new builder with the full task has to be started. The typical holes of a
   rule over a tool with actions, and how to accept a build — `references/veto-hook-plugin.md`.
+- When edits of plugins pass a review gate, enter a new plugin into the gate's register together with
+  the plugin itself: built outside the register, it lives without a review record and nobody looks at
+  its changes.
 - A background `launchd` job does not inherit the permissions of an interactive session: the first
   new step of a job passes manually and fails unattended with "Operation not permitted" — access to
   a removable disk and to Documents is granted by the system to a specific executable. Look for the
@@ -122,6 +126,12 @@ table in the README. What already works as is goes in first, then what was ticke
 - The purpose of a hook is checked against the sources of the current installation, not from memory:
   `transform_llm_output` changes the final reply text; `post_llm_call` is an observer, its return
   value is discarded.
+- A rule on the length of a reply counts what the reader sees: only the text between a closed pair of
+  code fences is invisible. An unclosed fence must not hide the tail, otherwise one line gets a reply
+  past the gate. Do not cut the start of a held reply inside a fence, and carry its `MEDIA:` lines into
+  the text that goes out. The gateway's own insertions (notices of a subagent's return) pass through
+  the same hook, long and without a record: exempt them explicitly and check it with a live long
+  return before enabling.
 - A pattern detector catches an accidental leak, not masking: a break with a newline, base64,
   URL-encoding of the separator, an invisible character inside the value get past. Write this in the
   README as a boundary instead of fixing it with every new rule.
@@ -149,7 +159,10 @@ table in the README. What already works as is goes in first, then what was ticke
 - The guard blocks any terminal command that merely mentions a protected path — including reads
   (`cat`, `plutil -p` on a job plist), hashing (`shasum` on a protected script) and compound
   commands where a protected path is only one of the arguments. Read protected things with the
-  `read_file` and `search_files` tools. The same rule settles "how to check that a connection was
+  `read_file` and `search_files` tools. The guard judges the text of the whole command, so `--help` or
+  a search pattern that contains a forbidden string is refused too, and the harmless steps before it
+  do not run: put such a call in a command of its own, and read the help of a closed command in the
+  CLI sources (`hermes_cli/`). The same rule settles "how to check that a connection was
   registered": for an MCP server and similar connections the answer is lines in the gateway log
   (`$HERMES_HOME/logs/agent.log`: `registered N tool(s)`, `run_profile_reconcile: added=[...]`), not
   reading `.env`/`config.yaml`; both files are closed and not needed for the check — such reading
@@ -161,6 +174,14 @@ table in the README. What already works as is goes in first, then what was ticke
   report goes, without waiting for its end. Check the state with a tool (`hermes plugins list`, the
   hook journal, the manifest time) before writing "waits for the owner" — and build the next step on
   the fact: an enabled hook changes the session's behaviour at once.
+- Hand over the steps closed to the agent (`hermes plugins install|enable|…` and the like) as ONE
+  script, not as a list of steps from a README. The script checks the initial state first, asks for
+  the secrets it needs with hidden input, has a check-only mode that writes nothing, and is safe to
+  run twice. Test its logic before handing it over, including that a wrong secret ends in a refusal
+  and not in a silent skip. Take the initial state from the system itself, not from notes of an
+  earlier session: the owner may have changed it in between.
+- Secrets do not travel through the chat. A password sent there stays in the history: say so,
+  suggest changing it, and do not write it down anywhere.
 - Read tools do not show text literally: Hermes masks secret-looking values in their results
   (`security.redact_secrets`) — a `key = value` line in `read_file` looks different from the disk.
   Check a file's literal content with `grep` in the terminal before concluding that someone changed
