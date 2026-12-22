@@ -367,7 +367,7 @@ _COMMAND_RULES = tuple(
          r"(?<![A-Za-z0-9_])(?:HERMES_YOLO_MODE|HERMES_ACCEPT_HOOKS|HERMES_DISABLE_FILE_STATE_GUARD"
          r"|HERMES_IGNORE_USER_CONFIG|HERMES_MANAGED_DIR)(?![A-Za-z0-9_])",
          "the command uses an environment variable that switches off approvals or Hermes' file protection"),
-        # Both are matched only with whitespace after them, as the owner specified: ``echo chflags``
+        # Both are matched only with whitespace after them: ``echo chflags``
         # is text, not a command.
         ("CMD-CHFLAGS", r"(?<![A-Za-z0-9_])chflags(?=\s)",
          "the command changes file flags (chflags) — that is how immutability is lifted or files are hidden"),
